@@ -1,0 +1,318 @@
+[
+ {
+  "w": 375,
+  "scheme": "light",
+  "timings": {
+   "discover": 6858,
+   "slowHintShown": true,
+   "search": 550,
+   "ask_cited": 1189,
+   "ask_refused": 1727,
+   "unsafe": 167
+  },
+  "states": [
+   {
+    "name": "1-initial",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "1b-slow-hint",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "2-discovered",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "3-search-result",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "4-ask-cited",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "5-ask-refused",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "6-unsafe-refused",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "7-offline",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   }
+  ],
+  "errs": [
+   "requestfailed https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2 net::ERR_ABORTED",
+   "requestfailed http://localhost:5188/src/data/outline.ts net::ERR_ABORTED",
+   "requestfailed http://localhost:9/mcp/info net::ERR_UNSAFE_PORT",
+   "Failed to load resource: net::ERR_UNSAFE_PORT"
+  ],
+  "reqs": [
+   "GET /mcp/info 200",
+   "POST /mcp/call 200",
+   "POST /mcp/call 200",
+   "POST /mcp/call 200",
+   "POST /mcp/call 200"
+  ],
+  "cited": true,
+  "chunkCount": 4
+ },
+ {
+  "w": 375,
+  "scheme": "dark",
+  "timings": {
+   "discover": 237,
+   "slowHintShown": false,
+   "search": 2119,
+   "ask_cited": 693,
+   "ask_refused": 636,
+   "unsafe": 461
+  },
+  "states": [
+   {
+    "name": "1-initial",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "2-discovered",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "3-search-result",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "4-ask-cited",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "5-ask-refused",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "6-unsafe-refused",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "7-offline",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   }
+  ],
+  "errs": [
+   "requestfailed https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2 net::ERR_ABORTED",
+   "requestfailed http://localhost:9/mcp/info net::ERR_UNSAFE_PORT",
+   "Failed to load resource: net::ERR_UNSAFE_PORT"
+  ],
+  "reqs": [
+   "GET /mcp/info 200",
+   "POST /mcp/call 200",
+   "POST /mcp/call 200",
+   "POST /mcp/call 200",
+   "POST /mcp/call 200"
+  ],
+  "cited": true,
+  "chunkCount": 4
+ },
+ {
+  "w": 1280,
+  "scheme": "light",
+  "timings": {
+   "discover": 177,
+   "slowHintShown": false,
+   "search": 298,
+   "ask_cited": 358,
+   "ask_refused": 287,
+   "unsafe": 130
+  },
+  "states": [
+   {
+    "name": "1-initial",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "2-discovered",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "3-search-result",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "4-ask-cited",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "5-ask-refused",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "6-unsafe-refused",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "7-offline",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   }
+  ],
+  "errs": [
+   "requestfailed https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2 net::ERR_ABORTED",
+   "requestfailed http://localhost:9/mcp/info net::ERR_UNSAFE_PORT",
+   "Failed to load resource: net::ERR_UNSAFE_PORT"
+  ],
+  "reqs": [
+   "GET /mcp/info 200",
+   "POST /mcp/call 200",
+   "POST /mcp/call 200",
+   "POST /mcp/call 200",
+   "POST /mcp/call 200"
+  ],
+  "cited": true,
+  "chunkCount": 4
+ },
+ {
+  "w": 1280,
+  "scheme": "dark",
+  "timings": {
+   "discover": 165,
+   "slowHintShown": false,
+   "search": 500,
+   "ask_cited": 1833,
+   "ask_refused": 1756,
+   "unsafe": 337
+  },
+  "states": [
+   {
+    "name": "1-initial",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "2-discovered",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "3-search-result",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "4-ask-cited",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "5-ask-refused",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "6-unsafe-refused",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "7-offline",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   }
+  ],
+  "errs": [
+   "requestfailed https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2 net::ERR_ABORTED",
+   "requestfailed http://localhost:9/mcp/info net::ERR_UNSAFE_PORT",
+   "Failed to load resource: net::ERR_UNSAFE_PORT"
+  ],
+  "reqs": [
+   "GET /mcp/info 200",
+   "POST /mcp/call 200",
+   "POST /mcp/call 200",
+   "POST /mcp/call 200",
+   "POST /mcp/call 200"
+  ],
+  "cited": true,
+  "chunkCount": 4
+ }
+]
