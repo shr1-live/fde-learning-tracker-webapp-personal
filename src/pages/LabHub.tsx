@@ -15,8 +15,9 @@ const VectorLab = lazy(() => import("./VectorLab"));
 const DocQA = lazy(() => import("./DocQA"));
 const Notebooks = lazy(() => import("./Notebooks"));
 const McpLab = lazy(() => import("./McpLab"));
+const AgentLab = lazy(() => import("./AgentLab"));
 
-const TABS = [{ id: "lab", label: "Lab" }, { id: "recruit", label: "Recruitment assistant" }, { id: "tasks", label: "Task assistant" }, { id: "rag", label: "Document assistant" }, { id: "vector", label: "Vector search" }, { id: "docqa", label: "Ask your documents" }, { id: "mcp", label: "MCP" }, { id: "notebooks", label: "Notebooks" }];
+const TABS = [{ id: "lab", label: "Lab" }, { id: "recruit", label: "Recruitment assistant" }, { id: "tasks", label: "Task assistant" }, { id: "rag", label: "Document assistant" }, { id: "vector", label: "Vector search" }, { id: "docqa", label: "Ask your documents" }, { id: "mcp", label: "MCP" }, { id: "agent", label: "Agent" }, { id: "notebooks", label: "Notebooks" }];
 const SUB: Record<string, string> = {
   lab: "Run the practicals, compare models on the same fixed tests, and keep the runs as proof.",
   recruit: "Match candidate profiles to a job description, with quotes as evidence.",
@@ -25,11 +26,12 @@ const SUB: Record<string, string> = {
   vector: "Week 2, Day 3: live vector search on Postgres with pgvector. Compare vector, keyword and hybrid search, Top K and metadata filters.",
   docqa: "Week 2, Day 5: upload documents, ask questions, get answers with citations and follow-ups. The server decides who may read which document.",
   mcp: "Week 3, Day 1: MCP fundamentals. Discover the tools of the vector-lab MCP server, call one, and watch the real protocol messages.",
+  agent: "Week 3, Day 2: agent fundamentals. A small agent that observes, decides and acts with two read-only tools, hard limits and a trace of every step.",
   notebooks: "Practise every day's ideas step by step in Google Colab, then compare with the live tools.",
 };
 
 // These tabs do not call the Gemini model, so the key panel is hidden there.
-const NO_GEMINI_TABS = ["vector", "docqa", "mcp", "notebooks"];
+const NO_GEMINI_TABS = ["vector", "docqa", "mcp", "agent", "notebooks"];
 
 // Which notebooks belong to which tab (file names without .ipynb). Shown as a short "Practise this" strip under the tab bar.
 const TAB_NOTEBOOKS: Record<string, string[]> = {
@@ -70,7 +72,7 @@ export default function LabHub() {
       <PractiseStrip tab={tab} />
       <TabPanel label={TABS.find((t) => t.id === tab)!.label}>
         <Suspense fallback={<PageSkeleton />}>
-          {tab === "lab" ? <Lab key={tick} /> : tab === "recruit" ? <Assistant key={tick} /> : tab === "rag" ? <Rag /> : tab === "vector" ? <VectorLab /> : tab === "docqa" ? <DocQA /> : tab === "mcp" ? <McpLab /> : tab === "notebooks" ? <Notebooks /> : <TaskAssistant key={tick} />}
+          {tab === "lab" ? <Lab key={tick} /> : tab === "recruit" ? <Assistant key={tick} /> : tab === "rag" ? <Rag /> : tab === "vector" ? <VectorLab /> : tab === "docqa" ? <DocQA /> : tab === "mcp" ? <McpLab /> : tab === "agent" ? <AgentLab /> : tab === "notebooks" ? <Notebooks /> : <TaskAssistant key={tick} />}
         </Suspense>
       </TabPanel>
     </>
