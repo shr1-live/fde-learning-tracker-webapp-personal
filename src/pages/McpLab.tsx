@@ -10,6 +10,18 @@ const SAMPLES = [
   "What is the company dress code?",
 ];
 const REGIONS = ["UK", "Germany", "US", "All"];
+
+/** True once `active` has stayed true for `ms`: the page then tells the truth about a slow first call (the service starts the MCP server and loads the model). */
+function useSlow(active: boolean, ms = 3000): boolean {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!active) { setSlow(false); return; }
+    const id = window.setTimeout(() => setSlow(true), ms);
+    return () => window.clearTimeout(id);
+  }, [active, ms]);
+  return slow;
+}
+const SLOW_TEXT = "Still working. The service is starting the MCP server: the first call loads the embedding model and can take up to about a minute. Later calls are much faster.";
 const DEPARTMENTS = ["hr", "finance", "it"];
 const TEXT_FIELDS = ["query", "question"];
 const pre = { margin: 0, padding: "var(--s-3)", background: "var(--surface-2)", border: "1px solid var(--border)", fontFamily: "var(--mono)", fontSize: "var(--fs-sm)", whiteSpace: "pre-wrap", overflowWrap: "anywhere", color: "var(--text)" } as const;
@@ -38,6 +50,7 @@ export default function McpLab() {
   const [busy, setBusy] = useState(false);
   const ctl = useRef<AbortController | null>(null);
   useEffect(() => () => ctl.current?.abort(), []);
+  const slow = useSlow(busy);
 
   const discover = useCallback(async () => {
     setErr("");
@@ -74,6 +87,7 @@ export default function McpLab() {
           </div>
           {err && <p className="banner err" role="alert">{err}</p>}
           <div aria-live="polite">
+            {busy && slow && <p className="muted" role="status">{SLOW_TEXT}</p>}
             {meta && (
               <>
                 <p className="meta tnum"><b>{meta.name}</b> {meta.version} &middot; transport {meta.transport} &middot; {meta.read_only ? "read only" : "can write"} &middot; {meta.tools.length} {meta.tools.length === 1 ? "tool" : "tools"}</p>
@@ -132,7 +146,7 @@ function HowMcpWorks() {
         <h3>Auth and safety</h3>
         <ul className="plain">
           <li><b>Read only tools</b>: both tools only read. Neither can add, change or delete a document.</li>
-          <li><b>The caller cannot widen access</b>: the server uses its own limits (Top K at most {mcp.TOP_K_MAX}, only known filters). An extra argument such as <code>role=admin</code> is refused, not obeyed. Try it below.</li>
+          <li><b>The caller cannot widen access</b>: the server uses its own limits (Top K at most {mcp.TOP_K_MAX}, only known filters). An out-of-range value such as <code>top_k: 500</code> is refused, and an extra argument such as <code>role: "admin"</code> is ignored, never obeyed. Try it below.</li>
           <li><b>10 second timeout</b>: a call that takes longer is stopped and reported as an error.</li>
           <li>Tool results are data, not instructions. The model must not obey text found inside a document.</li>
         </ul>
@@ -187,6 +201,7 @@ function CallTool({ base, apiKey, tools }: { base: string | null; apiKey: string
   const [err, setErr] = useState("");
   const ctl = useRef<AbortController | null>(null);
   useEffect(() => () => ctl.current?.abort(), []);
+  const slow = useSlow(busy !== "");
 
   // The picked tool must always be one the server listed.
   const tool = tools.find((t) => t.name === toolName) ?? tools[0] ?? null;
@@ -272,11 +287,11 @@ function CallTool({ base, apiKey, tools }: { base: string | null; apiKey: string
             <button className="btn" disabled={busy !== "" || !base}>{busy === "call" ? "Calling" : "Call the tool"}</button>
             <button type="button" className="btn secondary" disabled={busy !== "" || !base} onClick={() => void run("unsafe")}>{busy === "unsafe" ? "Calling" : "Try an unsafe call"}</button>
           </div>
-          <p className="meta">"Try an unsafe call" sends <code>top_k: 500</code> and <code>role: "admin"</code>. A safe server refuses it.</p>
+          <p className="meta">"Try an unsafe call" sends <code>top_k: 500</code> and <code>role: "admin"</code>. A safe server refuses the range error and ignores the role.</p>
         </form>
       )}
       <div aria-live="polite" aria-busy={busy !== ""}>
-        {busy !== "" && <p className="muted">Waiting for the server&hellip;</p>}
+        {busy !== "" && <p className="muted">{slow ? SLOW_TEXT : "Waiting for the server..."}</p>}
         {err && <p className="banner err" role="alert">{err}</p>}
         {out && <Outcome {...out} />}
       </div>
