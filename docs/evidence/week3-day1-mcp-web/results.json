@@ -1,0 +1,234 @@
+[
+ {
+  "w": 375,
+  "scheme": "light",
+  "states": [
+   {
+    "name": "1-initial",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "2-discovered",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "3-call-result",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "4-unsafe-refused",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "5-validation",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "6-ask-answer",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "7-offline",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   }
+  ],
+  "errs": [
+   "Failed to load resource: net::ERR_UNSAFE_PORT"
+  ]
+ },
+ {
+  "w": 375,
+  "scheme": "dark",
+  "states": [
+   {
+    "name": "1-initial",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "2-discovered",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "3-call-result",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "4-unsafe-refused",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "5-validation",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "6-ask-answer",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "7-offline",
+    "scrollW": 360,
+    "innerW": 375,
+    "overflow": false,
+    "axe": []
+   }
+  ],
+  "errs": [
+   "Failed to load resource: net::ERR_UNSAFE_PORT"
+  ]
+ },
+ {
+  "w": 1280,
+  "scheme": "light",
+  "states": [
+   {
+    "name": "1-initial",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "2-discovered",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "3-call-result",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "4-unsafe-refused",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "5-validation",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "6-ask-answer",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "7-offline",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   }
+  ],
+  "errs": [
+   "Failed to load resource: net::ERR_UNSAFE_PORT"
+  ]
+ },
+ {
+  "w": 1280,
+  "scheme": "dark",
+  "states": [
+   {
+    "name": "1-initial",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "2-discovered",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "3-call-result",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "4-unsafe-refused",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "5-validation",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "6-ask-answer",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   },
+   {
+    "name": "7-offline",
+    "scrollW": 1265,
+    "innerW": 1280,
+    "overflow": false,
+    "axe": []
+   }
+  ],
+  "errs": [
+   "Failed to load resource: net::ERR_UNSAFE_PORT"
+  ]
+ }
+]
