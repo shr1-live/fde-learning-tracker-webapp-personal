@@ -1199,3 +1199,5 @@ a.heat-cell:hover, a.heat-cell:focus-visible { transform: scale(1.12); box-shado
 .check-row input[type="checkbox"], .quiz-opt input[type="radio"] { width: 18px; height: 18px; min-height: 0; flex: none; margin: 2px 0 0; padding: 0; }
 .quiz-opt { margin: 6px 0; }
 .quiz-q { text-align: left; }
+/* A button with a long label wraps on a phone instead of pushing the page sideways. */
+@media (max-width: 599px) { .row > .btn, .card > .btn { max-width: 100%; white-space: normal; height: auto; padding-top: var(--s-2); padding-bottom: var(--s-2); text-align: left; line-height: 1.3; } }
