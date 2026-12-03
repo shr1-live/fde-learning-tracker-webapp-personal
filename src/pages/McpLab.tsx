@@ -7,7 +7,6 @@ const SAMPLES = [
   "How many days of paid annual leave do I get?",
   "Can I work from home?",
   "Who signs off on a purchase above 500 euros?",
-  "What is the company dress code?",
 ];
 const REGIONS = ["UK", "Germany", "US", "All"];
 
@@ -21,12 +20,14 @@ function useSlow(active: boolean, ms = 3000): boolean {
   }, [active, ms]);
   return slow;
 }
-const SLOW_TEXT = "Still working. The service is starting the MCP server: the first call loads the embedding model and can take up to about a minute. Later calls are much faster.";
+const SLOW_TEXT = "Still working. The first call starts the MCP server and loads the model: up to a minute. Later calls are fast.";
 const DEPARTMENTS = ["hr", "finance", "it"];
 const TEXT_FIELDS = ["query", "question"];
 const pre = { margin: 0, padding: "var(--s-3)", background: "var(--surface-2)", border: "1px solid var(--border)", fontFamily: "var(--mono)", fontSize: "var(--fs-sm)", whiteSpace: "pre-wrap", overflowWrap: "anywhere", color: "var(--text)" } as const;
 const errText = (e: unknown) => (e instanceof VectorError ? e.message : "Something went wrong. Try again.");
 const json = (v: unknown) => JSON.stringify(v, null, 2);
+/** Two columns when there is room, one on a phone. */
+const twoCols = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: "var(--s-4)", alignItems: "start" } as const;
 
 const CLAUDE_CODE_CMD = "claude mcp add vector-lab --scope user -- <PATH-TO-PYTHON> -m app.mcp_server";
 const DESKTOP_CONFIG = json({
@@ -39,6 +40,12 @@ const DESKTOP_CONFIG = json({
     },
   },
 });
+
+/** The first sentence of a tool description, so each tool card stays short. */
+function oneLine(text: string): string {
+  const m = /^.*?[.!?](?=\s|$)/.exec(text.trim());
+  return m ? m[0] : text;
+}
 
 /** Week 3, Day 1 demo: a real MCP connection to vector-lab. Discover the tools, call one, and watch the real protocol events. */
 export default function McpLab() {
@@ -71,40 +78,39 @@ export default function McpLab() {
 
   return (
     <>
-      <HowMcpWorks />
-      <section aria-labelledby="mcp-conn">
-        <h2 id="mcp-conn">2. Connect and discover the tools</h2>
-        <p className="muted small">This uses the same <code>vector-lab</code> service as the Vector search tab. The address is saved in this browser; the key, if you set one, is not.</p>
-        <form className="card gap" onSubmit={(e) => { e.preventDefault(); void discover(); }}>
-          <div className="row">
-            <div><label htmlFor="mcp-url">Service address</label><input id="mcp-url" value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" autoComplete="off" spellCheck={false} /></div>
-            <div><label htmlFor="mcp-key">API key (only if you set one)</label><input id="mcp-key" type="password" value={key} onChange={(e) => setKey(e.target.value)} autoComplete="off" /></div>
+      <Intro />
+      <section aria-label="Connection">
+        <form className="card" style={{ padding: "var(--s-3) var(--s-4)" }} onSubmit={(e) => { e.preventDefault(); void discover(); }}>
+          <div className="row" style={{ alignItems: "flex-end", gap: "var(--s-3)" }}>
+            <div style={{ flex: "2 1 240px", minWidth: 0 }}><label htmlFor="mcp-url">Service address</label><input id="mcp-url" value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" autoComplete="off" spellCheck={false} /></div>
+            <div style={{ flex: "1 1 150px", minWidth: 0 }}><label htmlFor="mcp-key">API key (optional)</label><input id="mcp-key" type="password" value={key} onChange={(e) => setKey(e.target.value)} autoComplete="off" /></div>
+            <div className="row" style={{ flex: "0 0 auto" }}>
+              <button className="btn" disabled={busy}>{busy ? "Asking the server" : "Discover tools"}</button>
+              {meta && <Chip tone="ok">Connected</Chip>}
+              {err && !meta && <Chip tone="bad">Not connected</Chip>}
+            </div>
           </div>
-          <div className="row">
-            <button className="btn" disabled={busy}>{busy ? "Asking the server" : "Discover tools"}</button>
-            {meta && <Chip tone="ok">Connected</Chip>}
-            {err && !meta && <Chip tone="bad">Not connected</Chip>}
-          </div>
-          {err && <p className="banner err" role="alert">{err}</p>}
+          {err && <p className="banner err" role="alert" style={{ marginTop: "var(--s-3)", marginBottom: 0 }}>{err}</p>}
           <div aria-live="polite">
-            {busy && slow && <p className="muted" role="status">{SLOW_TEXT}</p>}
+            {busy && slow && <p className="muted small" role="status" style={{ marginTop: "var(--s-3)" }}>{SLOW_TEXT}</p>}
             {meta && (
               <>
-                <p className="meta tnum"><b>{meta.name}</b> {meta.version} &middot; transport {meta.transport} &middot; {meta.read_only ? "read only" : "can write"} &middot; {meta.tools.length} {meta.tools.length === 1 ? "tool" : "tools"}</p>
+                <p className="meta tnum" style={{ marginTop: "var(--s-3)" }}><b>{meta.name}</b> {meta.version} &middot; {meta.transport} &middot; {meta.read_only ? "read only" : "can write"} &middot; {meta.tools.length} {meta.tools.length === 1 ? "tool" : "tools"}</p>
                 {meta.tools.length === 0 && <p className="banner" role="status">The server offers no tools.</p>}
-                <ul className="plain">
+                <ul className="plain" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: "var(--s-3)", marginTop: "var(--s-2)" }}>
                   {meta.tools.map((t) => (
-                    <li key={t.name}>
-                      <b><code>{t.name}</code></b>{" "}
-                      <Chip tone={t.read_only ? "ok" : "warn"}>{t.read_only ? "Read only" : "Can change data"}</Chip>
-                      <br /><span className="muted wrap">{t.description}</span>
-                      <details className="mini"><summary>Input schema (JSON Schema) of {t.name}</summary><pre style={pre}>{json(t.input_schema)}</pre></details>
+                    <li key={t.name} className="card" style={{ padding: "var(--s-3) var(--s-4)", minWidth: 0 }}>
+                      <div className="row" style={{ justifyContent: "space-between", gap: "var(--s-2)" }}>
+                        <b style={{ minWidth: 0, overflowWrap: "anywhere" }}><code>{t.name}</code></b>
+                        <Chip tone={t.read_only ? "ok" : "warn"}>{t.read_only ? "Read only" : "Can change data"}</Chip>
+                      </div>
+                      <p className="muted small wrap" style={{ marginTop: 4 }}>{oneLine(t.description)}</p>
+                      <details className="mini"><summary>Input schema</summary><pre style={pre}>{json(t.input_schema)}</pre></details>
                     </li>
                   ))}
                 </ul>
               </>
             )}
-            {!meta && !err && <p className="meta">Press "Discover tools". The page asks the server what it offers; nothing is assumed.</p>}
           </div>
         </form>
       </section>
@@ -114,79 +120,43 @@ export default function McpLab() {
   );
 }
 
-function HowMcpWorks() {
+/** Three lines on top. The full explanation is one collapsed block (and the How it works page has the diagram). */
+function Intro() {
   return (
-    <section aria-labelledby="mcp-how">
-      <h2 id="mcp-how">1. How MCP works</h2>
-      <div className="card gap">
-        <p>MCP (Model Context Protocol) is a standard way for an AI application to use tools that live somewhere else, without custom code for each tool. Three parts take part:</p>
-        <ul className="plain">
-          <li><b>Host</b>: the AI application the person uses, for example Claude Desktop or Claude Code.</li>
-          <li><b>Client</b>: a small piece inside the host. It keeps one connection to one server and speaks the protocol.</li>
-          <li><b>Server</b>: a program that offers things to use. Here it is <code>vector-lab</code>, offering document search.</li>
-        </ul>
-        <McpDiagram />
-        <h3>What a server can offer</h3>
-        <ul className="plain">
-          <li><b>Tools</b> <Chip tone="ok">Built</Chip> actions the model may ask for, such as "search the documents". Each has a name and a JSON Schema for its inputs. This is the only part built here: <code>search_documents</code> and <code>ask_documents</code>.</li>
-          <li><b>Resources</b> <Chip tone="info">Studied</Chip> data the host can read, such as a file or a record. Not built.</li>
-          <li><b>Prompts</b> <Chip tone="info">Studied</Chip> ready-made prompt templates the person can pick. Not built.</li>
-        </ul>
-        <h3>The steps of a session</h3>
-        <ol className="plain">
-          <li><b>Initialise</b>: the client and the server agree on a protocol version and say what they can do.</li>
-          <li><b>Capability discovery</b>: the client asks "what tools do you have?" (<code>tools/list</code>) and gets names, descriptions and schemas. Nothing is hard-coded in the client; that is what the "Discover tools" button below does.</li>
-          <li><b>Call</b>: the model picks a tool and arguments; the client sends <code>tools/call</code>; the server runs it and returns a result or an error.</li>
-        </ol>
-        <h3>Transport</h3>
-        <ul className="plain">
-          <li><b>stdio</b> <Chip tone="ok">Built</Chip> the host starts the server as a program on the same computer and they talk through standard input and output. Simple, and no network port is open.</li>
-          <li><b>HTTP</b> <Chip tone="info">Studied</Chip> the server runs somewhere else and is reached over the network. It needs real sign-in. Not built.</li>
-        </ul>
-        <h3>Auth and safety</h3>
-        <ul className="plain">
-          <li><b>Read only tools</b>: both tools only read. Neither can add, change or delete a document.</li>
-          <li><b>The caller cannot widen access</b>: the server uses its own limits (Top K at most {mcp.TOP_K_MAX}, only known filters). An out-of-range value such as <code>top_k: 500</code> is refused, and an extra argument such as <code>role: "admin"</code> is ignored, never obeyed. Try it below.</li>
-          <li><b>10 second timeout</b>: a call that takes longer is stopped and reported as an error.</li>
-          <li>Tool results are data, not instructions. The model must not obey text found inside a document.</li>
-        </ul>
-      </div>
+    <section aria-label="About MCP" className="stack-sm">
+      <p>MCP (Model Context Protocol) is a standard way for an AI app to use tools that live somewhere else. A host such as Claude Desktop reaches them through a client and a server, here <code>vector-lab</code>.</p>
+      <p className="muted">Here you can discover the server's tools, call one, and watch the real protocol messages.</p>
+      <details className="note" id="mcp-how">
+        <summary>How MCP works (read this if asked)</summary>
+        <div className="note-body stack-sm">
+          <p><b>Three parts.</b> The <b>host</b> is the AI application the person uses, for example Claude Desktop or Claude Code. The <b>client</b> is a small piece inside the host that keeps one connection to one server and speaks the protocol. The <b>server</b> is a program that offers things to use; here it is <code>vector-lab</code>, offering document search.</p>
+          <p><b>What a server can offer</b></p>
+          <ul className="plain">
+            <li><b>Tools</b> <Chip tone="ok">Built</Chip> actions the model may ask for, each with a name and a JSON Schema for its inputs. Built here: <code>search_documents</code> and <code>ask_documents</code>.</li>
+            <li><b>Resources</b> <Chip tone="info">Studied</Chip> data the host can read, such as a file or a record. Not built.</li>
+            <li><b>Prompts</b> <Chip tone="info">Studied</Chip> ready-made prompt templates the person can pick. Not built.</li>
+          </ul>
+          <p><b>The steps of a session</b></p>
+          <ol className="plain">
+            <li><b>Initialise</b>: client and server agree on a protocol version and say what they can do.</li>
+            <li><b>Discover</b>: the client asks "what tools do you have?" (<code>tools/list</code>) and gets names, descriptions and schemas. Nothing is hard-coded; the "Discover tools" button does this.</li>
+            <li><b>Call</b>: the model picks a tool and arguments; the client sends <code>tools/call</code>; the server returns a result or an error.</li>
+          </ol>
+          <p><b>Transport</b></p>
+          <ul className="plain">
+            <li><b>stdio</b> <Chip tone="ok">Built</Chip> the host starts the server on the same computer and they talk through standard input and output. No network port is open.</li>
+            <li><b>HTTP</b> <Chip tone="info">Studied</Chip> the server runs elsewhere and is reached over the network. It needs real sign-in. Not built.</li>
+          </ul>
+          <p><b>Auth and safety</b></p>
+          <ul className="plain">
+            <li><b>Read only</b>: both tools only read. Neither can add, change or delete a document.</li>
+            <li><b>The caller cannot widen access</b>: the server keeps its own limits (Top K at most {mcp.TOP_K_MAX}, only known filters). A value such as <code>top_k: 500</code> is rejected and an extra argument such as <code>role: "admin"</code> is ignored. The unsafe call below sends both.</li>
+            <li><b>10 second timeout</b>: a slower call is stopped and reported as an error.</li>
+            <li>Tool results are data, not instructions. The model must not obey text found inside a document.</li>
+          </ul>
+        </div>
+      </details>
     </section>
-  );
-}
-
-/** Host, client, server and what they exchange. Drawn with the design tokens so it follows light and dark. */
-function McpDiagram() {
-  const box = { fill: "var(--surface-2)", stroke: "var(--border-strong)", strokeWidth: 1 };
-  const t = { fill: "var(--text)", fontSize: 13, fontFamily: "inherit" } as const;
-  const t2 = { fill: "var(--text-2)", fontSize: 11, fontFamily: "inherit" } as const;
-  const line = { stroke: "var(--accent)", strokeWidth: 1.5, fill: "none" };
-  return (
-    <figure style={{ margin: 0 }}>
-      <svg viewBox="0 0 640 170" role="img" aria-labelledby="mcp-dia-t mcp-dia-d" style={{ width: "100%", height: "auto", display: "block" }}>
-        <title id="mcp-dia-t">MCP: host, client, server</title>
-        <desc id="mcp-dia-d">The host (Claude) contains a client. The client talks to the vector-lab server over stdio. It sends tools/list and tools/call, and the server answers with the tool list and results. The server reads the documents in Postgres.</desc>
-        <defs><marker id="mcp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)" /></marker></defs>
-        <rect x="8" y="10" width="270" height="150" {...box} />
-        <text x="20" y="30" style={t2}>HOST (Claude Desktop, Claude Code)</text>
-        <rect x="30" y="55" width="226" height="70" {...box} fill="var(--surface)" />
-        <text x="143" y="85" textAnchor="middle" style={t}>MCP client</text>
-        <text x="143" y="105" textAnchor="middle" style={t2}>one connection per server</text>
-        <rect x="402" y="55" width="130" height="70" {...box} />
-        <text x="467" y="85" textAnchor="middle" style={t}>vector-lab</text>
-        <text x="467" y="105" textAnchor="middle" style={t2}>MCP server</text>
-        <rect x="560" y="55" width="72" height="70" {...box} />
-        <text x="596" y="85" textAnchor="middle" style={t}>Postgres</text>
-        <text x="596" y="105" textAnchor="middle" style={t2}>read only</text>
-        <path d="M256 78 H400" {...line} markerEnd="url(#mcp-arrow)" />
-        <path d="M400 104 H258" {...line} markerEnd="url(#mcp-arrow)" />
-        <path d="M532 90 H558" {...line} markerEnd="url(#mcp-arrow)" />
-        <text x="328" y="68" textAnchor="middle" style={t2}>tools/list, tools/call</text>
-        <text x="328" y="122" textAnchor="middle" style={t2}>tools, results</text>
-        <text x="328" y="145" textAnchor="middle" style={t2}>transport: stdio</text>
-      </svg>
-      <figcaption className="meta">The host starts the server, the client asks what it can do, then the model calls a tool through the client.</figcaption>
-    </figure>
   );
 }
 
@@ -207,6 +177,7 @@ function CallTool({ base, apiKey, tools }: { base: string | null; apiKey: string
   const tool = tools.find((t) => t.name === toolName) ?? tools[0] ?? null;
   const fields = tool ? mcp.fieldsOf(tool.input_schema) : [];
   const textField = fields.find((f) => TEXT_FIELDS.includes(f.name)) ?? fields.find((f) => f.type === "string");
+  const extras = fields.filter((f) => f !== textField);
   useEffect(() => { setValues({}); setFormErr(""); }, [tool?.name]);
 
   function build(): Record<string, unknown> | null {
@@ -245,53 +216,60 @@ function CallTool({ base, apiKey, tools }: { base: string | null; apiKey: string
     } finally { if (!c.signal.aborted) setBusy(""); }
   }
 
+  const fieldLabel = (name: string) => name === "query" ? "Search text" : name === "question" ? "Your question" : name === "top_k" ? `Top K (${mcp.TOP_K_MIN} to ${mcp.TOP_K_MAX})` : name.charAt(0).toUpperCase() + name.slice(1).replace(/_/g, " ");
+
   return (
-    <section aria-labelledby="mcp-call">
-      <h2 id="mcp-call">3. Call a tool</h2>
+    <section aria-labelledby="mcp-call" className="stack-sm" style={{ marginTop: "var(--s-5)" }}>
+      <h2 id="mcp-call">Call a tool</h2>
       {tools.length === 0 ? (
-        <p className="banner" role="status">Discover the tools above first. The form is built from what the server lists.</p>
+        <p className="banner" role="status">Discover the tools first.</p>
       ) : (
-        <form className="card gap" noValidate onSubmit={(e) => { e.preventDefault(); void run("call"); }}>
-          <div>
+        <form className="card stack-sm" noValidate onSubmit={(e) => { e.preventDefault(); void run("call"); }}>
+          <div style={{ maxWidth: 320 }}>
             <label htmlFor="mcp-tool">Tool</label>
             <select id="mcp-tool" value={tool?.name ?? ""} onChange={(e) => setToolName(e.target.value)}>{tools.map((t) => <option key={t.name} value={t.name}>{t.name}</option>)}</select>
-            {tool && <p className="meta wrap">{tool.description}</p>}
           </div>
-          {fields.map((f) => {
-            const id = `mcp-f-${f.name}`;
-            const v = values[f.name] ?? "";
-            const set = (x: string) => setValues((o) => ({ ...o, [f.name]: x }));
-            const label = <label htmlFor={id}>{f.name}{f.required ? "" : " (optional)"}{f.type === "integer" && f.name === "top_k" ? ` (${mcp.TOP_K_MIN} to ${mcp.TOP_K_MAX})` : ""}</label>;
-            const opts = f.options ?? (f.name === "region" ? REGIONS : f.name === "department" ? DEPARTMENTS : undefined);
-            return (
-              <div key={f.name}>
-                {label}
-                {opts ? (
-                  <select id={id} value={v} onChange={(e) => set(e.target.value)}><option value="">Any</option>{opts.map((o) => <option key={o} value={o}>{o}</option>)}</select>
-                ) : f.type === "integer" ? (
-                  <input id={id} type="number" inputMode="numeric" min={f.name === "top_k" ? mcp.TOP_K_MIN : f.min} max={f.name === "top_k" ? mcp.TOP_K_MAX : f.max} step={1} value={v} onChange={(e) => set(e.target.value)} placeholder={f.name === "top_k" ? "3" : undefined} />
-                ) : (
-                  <input id={id} value={v} onChange={(e) => set(e.target.value)} maxLength={mcp.QUERY_MAX} autoComplete="off" />
-                )}
-                {f.description && <small className="meta wrap">{f.description}</small>}
-              </div>
-            );
-          })}
           {textField && (
-            <div className="row" role="group" aria-label="Sample questions">
-              {SAMPLES.map((s) => <button key={s} type="button" className="btn secondary" style={{ whiteSpace: "normal", textAlign: "left", maxWidth: "100%" }} onClick={() => setValues((o) => ({ ...o, [textField.name]: s }))}>{s}</button>)}
+            <div>
+              <label htmlFor={`mcp-f-${textField.name}`}>{fieldLabel(textField.name)}</label>
+              <input id={`mcp-f-${textField.name}`} value={values[textField.name] ?? ""} onChange={(e) => setValues((o) => ({ ...o, [textField.name]: e.target.value }))} maxLength={mcp.QUERY_MAX} autoComplete="off" />
+              <div className="fchips" role="group" aria-label="Sample questions" style={{ marginTop: "var(--s-2)" }}>
+                {SAMPLES.map((s) => <button key={s} type="button" className="fchip" style={{ whiteSpace: "normal", textAlign: "left", minHeight: 32, height: "auto", padding: "4px 12px" }} onClick={() => setValues((o) => ({ ...o, [textField.name]: s }))}>{s}</button>)}
+              </div>
             </div>
           )}
-          {formErr && <p className="banner err" role="alert">{formErr}</p>}
+          {extras.length > 0 && (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 140px), 1fr))", gap: "var(--s-3)" }}>
+              {extras.map((f) => {
+                const id = `mcp-f-${f.name}`;
+                const v = values[f.name] ?? "";
+                const set = (x: string) => setValues((o) => ({ ...o, [f.name]: x }));
+                const opts = f.options ?? (f.name === "region" ? REGIONS : f.name === "department" ? DEPARTMENTS : undefined);
+                return (
+                  <div key={f.name} style={{ minWidth: 0 }}>
+                    <label htmlFor={id}>{fieldLabel(f.name)}</label>
+                    {opts ? (
+                      <select id={id} value={v} onChange={(e) => set(e.target.value)}><option value="">Any</option>{opts.map((o) => <option key={o} value={o}>{o}</option>)}</select>
+                    ) : f.type === "integer" ? (
+                      <input id={id} type="number" inputMode="numeric" min={f.name === "top_k" ? mcp.TOP_K_MIN : f.min} max={f.name === "top_k" ? mcp.TOP_K_MAX : f.max} step={1} value={v} onChange={(e) => set(e.target.value)} placeholder={f.name === "top_k" ? "3" : undefined} />
+                    ) : (
+                      <input id={id} value={v} onChange={(e) => set(e.target.value)} maxLength={mcp.QUERY_MAX} autoComplete="off" />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {formErr && <p className="banner err" role="alert" style={{ marginBottom: 0 }}>{formErr}</p>}
           <div className="row">
             <button className="btn" disabled={busy !== "" || !base}>{busy === "call" ? "Calling" : "Call the tool"}</button>
             <button type="button" className="btn secondary" disabled={busy !== "" || !base} onClick={() => void run("unsafe")}>{busy === "unsafe" ? "Calling" : "Try an unsafe call"}</button>
+            <span className="meta">Sends <code>top_k: 500</code> and <code>role: "admin"</code>.</span>
           </div>
-          <p className="meta">"Try an unsafe call" sends <code>top_k: 500</code> and <code>role: "admin"</code>. A safe server refuses the range error and ignores the role.</p>
         </form>
       )}
       <div aria-live="polite" aria-busy={busy !== ""}>
-        {busy !== "" && <p className="muted">{slow ? SLOW_TEXT : "Waiting for the server..."}</p>}
+        {busy !== "" && <p className="muted small">{slow ? SLOW_TEXT : "Waiting for the server..."}</p>}
         {err && <p className="banner err" role="alert">{err}</p>}
         {out && <Outcome {...out} />}
       </div>
@@ -303,50 +281,58 @@ function Outcome({ call, sent, unsafe }: { call: mcp.McpCall; sent: unknown; uns
   const parsed = call.ok ? mcp.parseResult(call.result) : null;
   const tone = !call.ok ? (unsafe ? "ok" : "bad") : unsafe ? "warn" : "ok";
   const label = !call.ok ? (unsafe ? "Refused by the server, as it should" : "The server returned an error") : unsafe ? "The server accepted an unsafe call" : "Call succeeded";
-  return (
-    <div className="card gap">
-      <p><Chip tone={tone}>{label}</Chip> <span className="meta tnum">{call.tool} &middot; {call.duration_ms} ms</span></p>
-      {unsafe && call.ok && <p className="banner" role="alert">The server did not refuse the extra or out-of-range arguments. This is a safety gap to fix in the server.</p>}
-      <h3>What happened (real protocol events)</h3>
-      {call.events.length === 0 ? <p className="muted">The server sent no events.</p> : (
-        <ol className="plain" aria-label="Protocol events in order">
-          {call.events.map((ev, i) => (
-            <li key={i} style={{ padding: "4px 0" }}>
-              <span className="meta tnum">+{ev.t_ms} ms</span>{" "}
-              <Chip tone={ev.direction === "client->server" ? "info" : "none"}>{ev.direction === "client->server" ? "client to server" : "server to client"}</Chip>{" "}
-              <code>{ev.method}</code> <span className="muted wrap">{ev.summary}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-      <h3>{call.ok ? "Result" : "Refusal"}</h3>
-      {!call.ok && call.error && <p className="banner err" role="alert"><b>{call.error.code}</b>: {call.error.message}</p>}
-      {parsed?.kind === "chunks" && (parsed.chunks.length === 0 ? <p className="muted">No matching passages.</p> : (
-        <ol className="plain">
-          {parsed.chunks.map((c, i) => (
-            <li key={i}>
-              <b>{c.title}</b>{c.source !== c.title && <span className="meta"> ({c.source})</span>}{" "}
-              {c.score !== null && <span className="meta tnum">score {c.score.toFixed(3)}</span>}
-              {c.score !== null && c.score >= 0 && c.score <= 1 && <><br /><meter min={0} max={1} value={c.score} aria-label={`Score ${c.score.toFixed(2)}`} /></>}
-              <br /><span className="muted wrap">{c.text}</span>
-            </li>
-          ))}
-        </ol>
+  const sources = (list: mcp.Chunk[], withSource: boolean) => (
+    <ol className="plain" style={{ display: "grid", gap: "var(--s-3)" }}>
+      {list.map((c, i) => (
+        <li key={i} style={{ borderLeft: "2px solid var(--border-strong)", paddingLeft: "var(--s-3)" }}>
+          <b>{c.title}</b>{withSource && c.source !== c.title && <span className="meta"> ({c.source})</span>}{" "}
+          {c.score !== null && <span className="meta tnum">score {c.score.toFixed(3)}</span>}
+          {c.score !== null && c.score >= 0 && c.score <= 1 && <>{" "}<meter min={0} max={1} value={c.score} aria-label={`Score ${c.score.toFixed(2)}`} style={{ verticalAlign: "middle", width: 64 }} /></>}
+          <br /><span className="muted small wrap">{c.text}</span>
+        </li>
       ))}
-      {parsed?.kind === "answer" && (
-        <>
-          {parsed.refused
-            ? <p className="banner" role="status"><Chip tone="warn">Refused: not enough evidence</Chip> {parsed.reason ?? "The documents do not answer this question."}</p>
-            : <p className="wrap">{parsed.answer}</p>}
-          {parsed.sources.length > 0 && (
+    </ol>
+  );
+  return (
+    <div className="card stack-sm">
+      <p><Chip tone={tone}>{label}</Chip> <span className="meta tnum">{call.tool} &middot; {call.duration_ms} ms</span></p>
+      {unsafe && call.ok && <p className="banner" role="alert" style={{ marginBottom: 0 }}>The server did not refuse the extra or out-of-range arguments. This is a safety gap to fix in the server.</p>}
+      <div style={twoCols}>
+        <div className="stack-sm" style={{ minWidth: 0 }}>
+          <h3>{parsed?.kind === "answer" ? "Answer" : call.ok ? "Result" : "Refusal"}</h3>
+          {!call.ok && call.error && <p className="banner err" role="alert" style={{ marginBottom: 0 }}><b>{call.error.code}</b>: {call.error.message}</p>}
+          {parsed?.kind === "chunks" && (parsed.chunks.length === 0 ? <p className="muted">No matching passages.</p> : sources(parsed.chunks, true))}
+          {parsed?.kind === "answer" && (
             <>
-              <h4>Sources</h4>
-              <ol className="plain">{parsed.sources.map((c, i) => <li key={i}><b>{c.title}</b> {c.score !== null && <span className="meta tnum">score {c.score.toFixed(3)}</span>}<br /><span className="muted wrap">{c.text}</span></li>)}</ol>
+              {parsed.refused
+                ? <p className="banner" role="status" style={{ marginBottom: 0 }}><Chip tone="warn">Refused: not enough evidence</Chip> {parsed.reason ?? "The documents do not answer this question."}</p>
+                : <p className="wrap">{parsed.answer}</p>}
+              {parsed.sources.length > 0 && (
+                <>
+                  <h4>Sources</h4>
+                  {sources(parsed.sources, false)}
+                </>
+              )}
             </>
           )}
-        </>
-      )}
-      {parsed?.kind === "raw" && <><p className="meta">This page does not know this result shape, so it is shown as it arrived.</p><pre style={pre}>{json(parsed.value)}</pre></>}
+          {parsed?.kind === "raw" && <><p className="meta">Unknown result shape, shown as it arrived.</p><pre style={pre}>{json(parsed.value)}</pre></>}
+        </div>
+        <div className="stack-sm" style={{ minWidth: 0 }}>
+          <h3>What happened</h3>
+          {call.events.length === 0 ? <p className="muted">The server sent no events.</p> : (
+            <ol aria-label="Protocol events in order" style={{ listStyle: "none", margin: 0, padding: 0, border: "1px solid var(--border)", background: "var(--surface)" }}>
+              {call.events.map((ev, i) => (
+                <li key={i} style={{ display: "grid", gridTemplateColumns: "4.5rem auto minmax(0, 1fr)", columnGap: "var(--s-2)", rowGap: 2, alignItems: "center", padding: "6px var(--s-3)", borderTop: i === 0 ? 0 : "1px solid var(--border)" }}>
+                  <span className="meta tnum">+{ev.t_ms} ms</span>
+                  <Chip tone={ev.direction === "client->server" ? "info" : "none"}>{ev.direction === "client->server" ? "To server" : "To client"}</Chip>
+                  <code style={{ overflowWrap: "anywhere" }}>{ev.method}</code>
+                  <span className="muted small wrap" style={{ gridColumn: "1 / -1" }}>{ev.summary}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </div>
       <details className="mini"><summary>The raw request</summary><pre style={pre}>{json(call.request ?? sent)}</pre></details>
     </div>
   );
@@ -360,27 +346,25 @@ function CopyBlock({ id, title, text }: { id: string; title: string; text: strin
   }
   return (
     <div>
-      <h3 id={id}>{title}</h3>
+      <p id={id}><b>{title}</b></p>
       <pre style={pre} aria-labelledby={id}>{text}</pre>
-      <div className="row"><button type="button" className="btn secondary" onClick={() => void copy()}>Copy</button><span className="meta" role="status">{msg}</span></div>
+      <div className="row" style={{ marginTop: "var(--s-2)" }}><button type="button" className="btn secondary" onClick={() => void copy()}>Copy</button><span className="meta" role="status">{msg}</span></div>
     </div>
   );
 }
 
 function ConnectClaude() {
   return (
-    <section aria-labelledby="mcp-claude">
-      <h2 id="mcp-claude">4. Connect Claude Desktop or Claude Code</h2>
-      <div className="card gap">
-        <p className="muted small">The same server can be used by a real host. It runs as a program on your computer (stdio). Replace the placeholders in capitals with your own paths; no secret belongs in a file you share or commit.</p>
-        <CopyBlock id="mcp-cc" title="Claude Code (one command)" text={CLAUDE_CODE_CMD} />
-        <CopyBlock id="mcp-cd" title="Claude Desktop (claude_desktop_config.json)" text={DESKTOP_CONFIG} />
-        <ol className="plain">
-          <li>Run the command, or add the JSON, then restart the host.</li>
-          <li>Ask: "Search the documents for the annual leave policy." The host shows the tool call and asks you to allow it.</li>
-          <li>Compare with the timeline above: the same <code>tools/list</code> and <code>tools/call</code> messages.</li>
-        </ol>
-      </div>
+    <section aria-label="Claude Desktop and Claude Code" style={{ marginTop: "var(--s-5)" }}>
+      <details className="note" id="mcp-claude">
+        <summary>Connect Claude Desktop or Claude Code</summary>
+        <div className="note-body stack-sm">
+          <p className="muted small">The server runs as a program on your computer (stdio). Replace the placeholders in capitals with your own paths. Never share or commit a secret.</p>
+          <CopyBlock id="mcp-cc" title="Claude Code (one command)" text={CLAUDE_CODE_CMD} />
+          <CopyBlock id="mcp-cd" title="Claude Desktop (claude_desktop_config.json)" text={DESKTOP_CONFIG} />
+          <p className="small">Restart the host, then ask: "Search the documents for the annual leave policy." The host shows the same <code>tools/list</code> and <code>tools/call</code> messages as the timeline above.</p>
+        </div>
+      </details>
     </section>
   );
 }
