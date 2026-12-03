@@ -54,7 +54,7 @@ const results = [];
     const askOk = await page.locator("main").innerText();
     await snap("4-ask-cited");
     // ask, refused
-    await page.fill("#mcp-f-question", "What is the CEO salary?");
+    await page.fill("#mcp-f-question", "What is the airspeed velocity of an unladen swallow?");
     await timed("ask_refused", () => page.click("button:has-text('Call the tool')"), "text=Refused: not enough evidence");
     await snap("5-ask-refused");
     // unsafe
