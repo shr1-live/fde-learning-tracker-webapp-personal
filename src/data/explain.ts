@@ -42,7 +42,7 @@ export const EXPLAIN: ExplainSectionData[] = [
       "Every call is logged with its time and its tokens in and out.",
       "Each person has a daily limit, so one person cannot use up the budget.",
     ],
-    tryIt: { label: "Open the Lab and run a practical", tab: "lab" },
+    tryIt: { label: "Open Prompts and models and run a practical", tab: "lab" },
     status: [
       { label: "Model call with timeout, retries, limits and token log", state: "Built" },
       { label: "Two local models compared on 20 fixed prompts", state: "Built" },
@@ -66,7 +66,7 @@ export const EXPLAIN: ExplainSectionData[] = [
       "Every version answers the same eight cases, twice.",
       "Our own code checks that every quote in the answer really exists.",
     ],
-    tryIt: { label: "Open the Recruitment assistant", tab: "recruit" },
+    tryIt: { label: "Open Recruitment matching", tab: "recruit" },
     status: [
       { label: "Seven prompt versions stored and compared", state: "Built" },
       { label: "Best on the small local model: the 'text is data' rule, 94%", state: "Built" },
@@ -91,7 +91,7 @@ export const EXPLAIN: ExplainSectionData[] = [
       "A delete creates a question first and waits for your yes.",
       "Every call is written to a log.",
     ],
-    tryIt: { label: "Open the Task assistant", tab: "tasks" },
+    tryIt: { label: "Open Structured output and tools", tab: "tasks" },
     status: [
       { label: "Schema validation, tools in code, confirm before delete", state: "Built" },
       { label: "Full flow passed 5 of 5 runs on a small local model", state: "Built" },
@@ -115,7 +115,7 @@ export const EXPLAIN: ExplainSectionData[] = [
       "Compare before and after: the user's metadata filter raised correct answers from 68.8% to 87.5%.",
       "A regression check fails if a key score falls by more than 2 points.",
     ],
-    tryIt: { label: "Compare settings in the Document assistant", tab: "rag" },
+    tryIt: { label: "Compare settings in the RAG pipeline tab", tab: "rag" },
     status: [
       { label: "20 question set, scoring, regression check", state: "Built" },
       { label: "Language-model judge written and tested with a fake model, not run", state: "Studied" },
@@ -189,7 +189,7 @@ export const EXPLAIN: ExplainSectionData[] = [
       "If yes, the answer is a sentence from a source with its citation; if no, a refusal.",
       "A short follow-up such as 'and in Germany?' is completed from the last question, and the completed question is shown.",
     ],
-    tryIt: { label: "Ask your documents", tab: "docqa" },
+    tryIt: { label: "Open RAG: ask your documents", tab: "docqa" },
     status: [
       { label: "Upload, screening, chunking, cited answers, refusal, follow-ups", state: "Built" },
       { label: "Flagged files never used as context", state: "Built" },
@@ -214,7 +214,7 @@ export const EXPLAIN: ExplainSectionData[] = [
       "Asking for someone else's document id gives 404, the same answer as a missing one.",
       "A caller's own filter can only narrow the result, never widen it.",
     ],
-    tryIt: { label: "Open Ask your documents", tab: "docqa" },
+    tryIt: { label: "Open RAG: ask your documents", tab: "docqa" },
     status: [
       { label: "Owner and department rules inside the query, tested", state: "Built" },
       { label: "Upload to a department you are not in is refused", state: "Built" },
