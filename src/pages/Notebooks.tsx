@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ALL_NOTEBOOKS, colabUrl } from "../data/builtWork";
 
-const WEEKS = [1, 2];
+const WEEKS = [1, 2, 3];
 // One programme entry can cover two days (Week 2, Days 1 and 2), each with its own notebook labelled "Day 1: topic".
 const combined = (n: (typeof ALL_NOTEBOOKS)[number]) => n.built.d.length > 1;
 
