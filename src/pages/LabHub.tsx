@@ -42,6 +42,7 @@ const TAB_NOTEBOOKS: Record<string, string[]> = {
   rag: ["week2-day1-rag-architecture", "week2-day2-chunking-embeddings"],
   vector: ["week2-day3-vector-search", "week2-day4-rag-evaluation"],
   docqa: ["week2-day5-document-assistant"],
+  mcp: ["week3-day1-mcp-server"],
 };
 
 // Which explanation sections (ids in src/data/explain.ts) belong to which tab: shown as an "Explain this" strip.
