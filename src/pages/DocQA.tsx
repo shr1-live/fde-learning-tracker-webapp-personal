@@ -174,7 +174,8 @@ function Chat({ base, apiKey, ready }: { base: string; apiKey: string; ready: bo
         </div>
         <p className="meta">A short follow-up like "and in Germany?" is completed from your last question. The refusal level is a hint, not a guarantee: the Day 4 evaluation found that a similarity score alone cannot always tell an answerable question from one that is not in the documents.</p>
       </form>
-      <ol className="plain" role="log" aria-live="polite" style={{ display: "grid", gap: "var(--s-3)" }}>
+      <div role="log" aria-live="polite" aria-label="Questions and answers">
+      <ol className="plain" style={{ display: "grid", gap: "var(--s-3)" }}>
         {log.map((x, i) => (
           <li key={i} className="card gap">
             <p><b>You:</b> {x.q}</p>
@@ -183,6 +184,7 @@ function Chat({ base, apiKey, ready }: { base: string; apiKey: string; ready: bo
           </li>
         ))}
       </ol>
+      </div>
     </section>
   );
 }
