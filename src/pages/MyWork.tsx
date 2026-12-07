@@ -12,7 +12,7 @@ import { Icon } from "../components/Icon";
 import { EmptyState } from "../components/States";
 import { PROGRAMME, parseTask, taskTitle } from "../data/programme";
 import { DEVOPS_TOTAL_DAYS, parseDevopsTask } from "../data/devops";
-import { BUILT } from "../data/builtWork";
+import { BUILT, ATLAS_REPO, atlasEvidence } from "../data/builtWork";
 import { NotebookLinks } from "../components/NotebookLinks";
 import { downloadJson } from "../lib/csv";
 
@@ -100,7 +100,7 @@ export default function MyWork() {
       <TrackTabs current="work" />
 
       <h2>Built in this app</h2>
-      <p className="muted small">Each of these runs live here. Open it to show the actual work, and read its evidence page for the task, the measured results and what is not done.</p>
+      <p className="muted small">Each of these runs live here. Open it to show the actual work, and read its evidence page for the task, the measured results and what is not done. From Week 3 the work is part of the <a href={ATLAS_REPO} target="_blank" rel="noopener noreferrer">Atlas capstone<span className="sr"> (opens in a new tab)</span></a>, so those cards also link to the Atlas evidence page for the same day.</p>
       <ul className="plain" style={{ display: "grid", gap: "var(--s-3)" }}>
         {BUILT.map((b) => (
           <li key={b.id} className="card gap">
@@ -110,6 +110,7 @@ export default function MyWork() {
             <div className="row">
               <Link className="btn" to={b.open}>{b.openLabel}</Link>
               <a className="btn secondary" href={b.evidence} target="_blank" rel="noopener noreferrer">Evidence page<span className="sr"> (opens in a new tab)</span></a>
+              {b.atlas && <a className="btn secondary" href={atlasEvidence(b.atlas)} target="_blank" rel="noopener noreferrer">Atlas evidence<span className="sr"> (opens in a new tab)</span></a>}
               <NotebookLinks notebooks={b.notebooks} />
             </div>
           </li>
